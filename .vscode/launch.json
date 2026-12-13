@@ -1,0 +1,16 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug CatalogConsolidation",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build: CatalogConsolidation",
+            "program": "${workspaceFolder}/CatalogConsolidation/bin/Debug/net10.0/CatalogConsolidation.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "stopAtEntry": false
+        }
+    ]
+}

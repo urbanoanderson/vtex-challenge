@@ -1,0 +1,50 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build: CatalogConsolidation",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "build",
+                "${workspaceFolder}/CatalogConsolidation.sln",
+                "-p:EnableSourceLink=false",
+                "-p:PublishRepositoryUrl=false"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "test: CatalogConsolidation.Tests",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "test",
+                "${workspaceFolder}/CatalogConsolidation.Tests/CatalogConsolidation.Tests.csproj",
+                "-p:EnableSourceLink=false",
+                "-p:PublishRepositoryUrl=false"
+            ],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "run: CatalogConsolidation",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "run",
+                "--project",
+                "${workspaceFolder}/CatalogConsolidation/CatalogConsolidation.csproj",
+                "-p:EnableSourceLink=false",
+                "-p:PublishRepositoryUrl=false"
+            ],
+            "problemMatcher": "$msCompile"
+        }
+    ]
+}
