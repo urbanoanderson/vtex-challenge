@@ -31,7 +31,8 @@ public sealed class ImportServiceTests
         Mock<ICatalogRepository> repository = new();
         ImportServiceImplementation service = CreateService(reader, matcher, repository);
 
-        ImportSummary summary = await service.ImportAsync(CreateOptions());
+        await using MemoryStream json = CreateJsonStream("[]");
+        ImportSummary summary = await service.ImportAsync(CreateOptions(), json);
 
         Assert.AreEqual(0, summary.ProcessedRecords);
         Assert.AreEqual(0, summary.ProcessedBatches);
@@ -75,7 +76,8 @@ public sealed class ImportServiceTests
             .ReturnsAsync(batchSummary);
         ImportServiceImplementation service = CreateService(reader, matcher, repository);
 
-        ImportSummary summary = await service.ImportAsync(CreateOptions());
+        await using MemoryStream json = CreateJsonStream("[]");
+        ImportSummary summary = await service.ImportAsync(CreateOptions(), json);
 
         Assert.AreEqual(1, summary.ProcessedRecords);
         Assert.AreEqual(1, summary.ProcessedBatches);
@@ -119,7 +121,8 @@ public sealed class ImportServiceTests
             });
         ImportServiceImplementation service = CreateService(reader, matcher, repository);
 
-        ImportSummary summary = await service.ImportAsync(CreateOptions());
+        await using MemoryStream json = CreateJsonStream("[]");
+        ImportSummary summary = await service.ImportAsync(CreateOptions(), json);
 
         Assert.AreEqual(2, summary.ProcessedRecords);
         Assert.AreEqual(2, summary.CreatedProducts);
@@ -139,11 +142,12 @@ public sealed class ImportServiceTests
         ImportServiceImplementation service = CreateService(reader, matcher, repository);
         CatalogImportOptions options = CreateOptions();
 
-        await service.ImportAsync(options);
+        await using MemoryStream json = CreateJsonStream("[]");
+        await service.ImportAsync(options, json);
 
         reader.Verify(
             instance => instance.ReadBatchesAsync(
-                JsonPath,
+                It.IsAny<Stream>(),
                 BatchSize,
                 It.IsAny<CancellationToken>()),
             Times.Once);
@@ -185,7 +189,8 @@ public sealed class ImportServiceTests
             });
         ImportServiceImplementation service = CreateService(reader, matcher, repository);
 
-        ImportSummary summary = await service.ImportAsync(CreateOptions());
+        await using MemoryStream json = CreateJsonStream("[]");
+        ImportSummary summary = await service.ImportAsync(CreateOptions(), json);
 
         Assert.AreEqual(1, summary.FailedRecords);
         Assert.AreEqual(1, summary.ProcessedRecords);
@@ -216,7 +221,7 @@ public sealed class ImportServiceTests
         reader.SetupGet(instance => instance.ValidationErrors)
             .Returns([]);
         reader.Setup(instance => instance.ReadBatchesAsync(
-                JsonPath,
+                It.IsAny<Stream>(),
                 BatchSize,
                 It.IsAny<CancellationToken>()))
             .Returns(GetBatchesAsync(batches));
@@ -256,6 +261,13 @@ public sealed class ImportServiceTests
         {
             yield return batch;
         }
+    }
+
+    private static MemoryStream CreateJsonStream(string json)
+    {
+        return new MemoryStream(
+            System.Text.Encoding.UTF8.GetBytes(json),
+            writable: false);
     }
 
     private static async IAsyncEnumerable<Product> GetProductsAsync()

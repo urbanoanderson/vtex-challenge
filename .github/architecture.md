@@ -130,3 +130,10 @@ level is `Information`; use `Debug` only for temporary diagnostics.
 Use MSTest and Moq. Test normalization, validation, GUID handling, duplicate
 IDs, duplicate file rows, batch boundaries, migrations, reruns, foreign keys,
 rollback, cross-seller links, CLI parsing, and exit codes.
+
+Integration tests belong in `CatalogConsolidation.Tests/IntegrationTests`.
+They compose real migration, repository, JSON reader, matcher, and import
+components with isolated temporary SQLite databases and JSON streams. CLI,
+real JSON files, and real output database file paths remain outside integration
+tests. Integration tests assert database state and summary counts while unit
+tests retain responsibility for isolated component behavior.

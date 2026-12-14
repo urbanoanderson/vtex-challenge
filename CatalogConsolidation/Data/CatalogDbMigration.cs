@@ -48,7 +48,12 @@ public sealed class CatalogDbMigration
             Directory.CreateDirectory(outputDirectory);
         }
 
-        File.Copy(inputFullPath, outputFullPath, overwrite: true);
+        if (File.Exists(outputFullPath))
+        {
+            return false;
+        }
+
+        File.Copy(inputFullPath, outputFullPath, overwrite: false);
         return true;
     }
 

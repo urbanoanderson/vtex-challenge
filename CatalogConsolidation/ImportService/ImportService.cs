@@ -42,6 +42,27 @@ public sealed class ImportService : IImportService
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentException.ThrowIfNullOrWhiteSpace(options.ProductEntryJsonPath);
+
+        await using FileStream jsonInput = new(
+            options.ProductEntryJsonPath,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.Read,
+            bufferSize: 64 * 1024,
+            useAsync: true);
+
+        return await ImportAsync(options, jsonInput, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<ImportSummary> ImportAsync(
+        CatalogImportOptions options,
+        Stream jsonInput,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(jsonInput);
         if (options.BatchSize <= 0)
         {
             throw new ArgumentException(
@@ -57,7 +78,7 @@ public sealed class ImportService : IImportService
         int batchNumber = 0;
 
         await foreach (IReadOnlyList<ProductEntry> batch in _reader.ReadBatchesAsync(
-            options.ProductEntryJsonPath,
+            jsonInput,
             options.BatchSize,
             cancellationToken))
         {
