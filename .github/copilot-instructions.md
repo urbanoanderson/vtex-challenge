@@ -1,6 +1,8 @@
 # .NET Console Application Guidelines
 
 ## Architecture
+- Follow the project structure and import flow defined in
+  `.github/architecture.md`.
 - Prefer small, focused classes with single responsibilities.
 - Keep business logic separate from console/UI interaction.
 - Depend on abstractions when a component has external dependencies.
