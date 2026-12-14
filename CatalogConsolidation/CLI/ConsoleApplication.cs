@@ -113,12 +113,13 @@ public sealed class ConsoleApplication
         }
 
         _logger.LogInformation(
-            "Configuration valid. InputJson={InputJson}, InputDb={InputDb}, OutputDb={OutputDb}, BatchSize={BatchSize}, NormalizeNames={NormalizeNames}, Marketplace={Marketplace}",
+            "Configuration valid. InputJson={InputJson}, InputDb={InputDb}, OutputDb={OutputDb}, BatchSize={BatchSize}, NormalizeNames={NormalizeNames}, ConsolidateMarketplaceProducts={ConsolidateMarketplaceProducts}, Marketplace={Marketplace}",
             options.ProductEntryJsonPath,
             options.InputDatabasePath,
             options.OutputDatabasePath,
             options.BatchSize,
             options.NormalizeProductNames,
+            options.ConsolidateMarketplaceProducts,
             options.MarketplaceName);
 
         return ExitCodes.Success;
@@ -160,6 +161,12 @@ public sealed class ConsoleApplication
         if (commandLineOptions.NormalizeProductNames is not null)
         {
             options.NormalizeProductNames = commandLineOptions.NormalizeProductNames.Value;
+        }
+
+        if (commandLineOptions.ConsolidateMarketplaceProducts is not null)
+        {
+            options.ConsolidateMarketplaceProducts =
+                commandLineOptions.ConsolidateMarketplaceProducts.Value;
         }
 
         if (commandLineOptions.MarketplaceName is not null)

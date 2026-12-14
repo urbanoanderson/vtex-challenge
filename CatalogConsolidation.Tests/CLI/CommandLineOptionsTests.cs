@@ -36,6 +36,7 @@ public sealed class CommandLineOptionsTests
             "--output-db", OutputDatabase,
             "--batch-size", "1",
             "--normalize-product-names", "false",
+            "--consolidate-marketplace-products", "false",
             "--marketplace-name", "Test Market",
             "--log-level", "Debug",
             "--enable-file-logging", "true",
@@ -45,6 +46,7 @@ public sealed class CommandLineOptionsTests
         Assert.AreEqual(OutputDatabase, options.OutputDb);
         Assert.AreEqual(1, options.BatchSize);
         Assert.IsFalse(options.NormalizeProductNames);
+        Assert.IsFalse(options.ConsolidateMarketplaceProducts);
         Assert.AreEqual("Test Market", options.MarketplaceName);
         Assert.IsTrue(options.EnableFileLogging);
         Assert.AreEqual(3, options.LogFileRetainedFiles);
@@ -58,6 +60,17 @@ public sealed class CommandLineOptionsTests
     {
         Assert.ThrowsExactly<ArgumentException>(() =>
             CommandLineOptions.Parse(["--normalize-product-names", "sometimes"]));
+    }
+
+    /// <summary>
+    /// Verifies malformed marketplace consolidation values fail.
+    /// </summary>
+    [TestMethod]
+    [Description("A malformed consolidate-marketplace-products value should fail parsing.")]
+    public void Parse_InvalidConsolidateMarketplaceProducts_ThrowsArgumentException()
+    {
+        Assert.ThrowsExactly<ArgumentException>(() =>
+            CommandLineOptions.Parse(["--consolidate-marketplace-products", "sometimes"]));
     }
 
     /// <summary>

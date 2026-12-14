@@ -253,6 +253,20 @@ Expected:
 - Valid seller links are retained.
 - Rerun adds no duplicate links.
 
+### 11. Marketplace Consolidation Disabled
+
+Setup:
+
+- Input database contains existing products.
+- JSON contains a matching seller entry.
+- `ConsolidateMarketplaceProducts` is false.
+
+Expected:
+
+- No marketplace links are created for existing products.
+- JSON seller links are still created normally.
+- Disabling consolidation does not delete marketplace links that already exist.
+
 ## Summary Count Rules
 
 Integration assertions should reconcile:

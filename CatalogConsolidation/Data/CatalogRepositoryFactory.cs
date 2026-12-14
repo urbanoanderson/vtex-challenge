@@ -22,9 +22,12 @@ public sealed class CatalogRepositoryFactory : ICatalogRepositoryFactory
         migration.Migrate();
 
         CatalogRepository repository = new(context);
-        await repository.RegisterMarketplaceProductsAsync(
-            options.MarketplaceName,
-            cancellationToken);
+        if (options.ConsolidateMarketplaceProducts)
+        {
+            await repository.RegisterMarketplaceProductsAsync(
+                options.MarketplaceName,
+                cancellationToken);
+        }
         return repository;
     }
 }

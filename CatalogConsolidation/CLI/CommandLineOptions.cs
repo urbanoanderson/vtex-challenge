@@ -10,6 +10,7 @@ public sealed class CommandLineOptions
     public string? OutputDb { get; set; }
     public int? BatchSize { get; set; }
     public bool? NormalizeProductNames { get; set; }
+    public bool? ConsolidateMarketplaceProducts { get; set; }
     public string? MarketplaceName { get; set; }
     public string? LogLevel { get; set; }
     public bool? EnableFileLogging { get; set; }
@@ -58,6 +59,9 @@ public sealed class CommandLineOptions
                     break;
                 case "--normalize-product-names":
                     options.NormalizeProductNames = ReadBoolean(args, ref index, argument);
+                    break;
+                case "--consolidate-marketplace-products":
+                    options.ConsolidateMarketplaceProducts = ReadBoolean(args, ref index, argument);
                     break;
                 case "--marketplace-name":
                     options.MarketplaceName = ReadRequiredValue(args, ref index, argument);

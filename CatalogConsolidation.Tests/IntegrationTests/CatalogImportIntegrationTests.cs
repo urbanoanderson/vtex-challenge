@@ -245,6 +245,40 @@ public sealed class CatalogImportIntegrationTests
     }
 
     /// <summary>
+    /// Verifies marketplace consolidation can be disabled.
+    /// </summary>
+    [TestMethod]
+    [Description("When consolidation is disabled, existing products should not get marketplace links.")]
+    public async Task ImportAsync_MarketplaceConsolidationDisabled_AddsNoMarketplaceLinks()
+    {
+        using CatalogImportTestFixture fixture = new();
+        fixture.SeedProduct(1, ExistingProductName, ExistingBrand, "Electronics");
+        fixture.Options.ConsolidateMarketplaceProducts = false;
+        await using MemoryStream json = CatalogImportTestFixture.CreateJsonStream(
+            $$"""
+            [
+              {
+                "Id":"{{NewExternalId}}",
+                "SellerName":"Seller One",
+                "Name":"  HEADPHONES SONY WH-1000XM5  ",
+                "Brand":"SONY",
+                "Category":"Audio"
+              }
+            ]
+            """);
+
+        ImportSummary summary = await fixture.ImportService.ImportAsync(
+            fixture.Options,
+            json);
+
+        Assert.AreEqual(1, fixture.CountRows("Product"));
+        Assert.AreEqual(0, fixture.CountSellerLinks("Marketplace"));
+        Assert.AreEqual(1, fixture.CountSellerLinks("Seller One"));
+        Assert.AreEqual(1, summary.MatchedProducts);
+        Assert.AreEqual(1, summary.LinkedSellers);
+    }
+
+    /// <summary>
     /// Verifies repeated seller links are skipped within a batch.
     /// </summary>
     [TestMethod]

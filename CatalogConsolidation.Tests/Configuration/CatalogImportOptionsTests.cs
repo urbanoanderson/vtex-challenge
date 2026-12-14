@@ -9,6 +9,18 @@ namespace CatalogConsolidation.Tests.Configuration;
 public sealed class CatalogImportOptionsTests
 {
     /// <summary>
+    /// Verifies marketplace product consolidation defaults to enabled.
+    /// </summary>
+    [TestMethod]
+    [Description("A new catalog import options instance should enable marketplace consolidation.")]
+    public void Constructor_DefaultOptions_ConsolidatesMarketplaceProducts()
+    {
+        CatalogImportOptions options = new();
+
+        Assert.IsTrue(options.ConsolidateMarketplaceProducts);
+    }
+
+    /// <summary>
     /// Verifies positive batch boundaries are accepted.
     /// </summary>
     [TestMethod]

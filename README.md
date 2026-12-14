@@ -62,6 +62,7 @@ dotnet run --project CatalogConsolidation/CatalogConsolidation.csproj -- `
   --output-db temp/catalog.output.db `
   --batch-size 1000 `
   --normalize-product-names true `
+  --consolidate-marketplace-products true `
   --marketplace-name Marketplace
 ```
 
@@ -80,6 +81,7 @@ dotnet run --project CatalogConsolidation/CatalogConsolidation.csproj -- [option
 | `--output-db <path>` | Target SQLite catalog |
 | `--batch-size <count>` | Complete product entries per transaction batch |
 | `--normalize-product-names true\|false` | Enable normalized name matching |
+| `--consolidate-marketplace-products true\|false` | Register existing catalog products as marketplace seller links |
 | `--marketplace-name <name>` | Seller name used for existing catalog products |
 | `--log-level <level>` | Trace, Debug, Information, Warning, Error, or Critical |
 | `--enable-file-logging true\|false` | Enable rolling file logging |
@@ -104,6 +106,7 @@ Defaults are in [CatalogConsolidation/appsettings.json](CatalogConsolidation/app
     "OutputDatabasePath": "temp/catalog.output.db",
     "BatchSize": 1000,
     "NormalizeProductNames": true,
+    "ConsolidateMarketplaceProducts": true,
     "MarketplaceName": "Marketplace"
   },
   "Logging": {
@@ -147,6 +150,10 @@ Malformed or invalid records are counted and reported by record location and fie
 The migration keeps `Product.Id` and `SellerProduct.Id` as integer keys. It migrates `SellerProduct.SellerProductId` to text so GUIDs remain compatible. Existing integer IDs are preserved as text.
 
 Unique constraints protect `(SellerName, SellerProductId)` and `(SellerName, ProductId)` relationships. Insert-or-ignore operations and stable marketplace GUIDs make reruns idempotent.
+
+Set `ConsolidateMarketplaceProducts` to `false` to skip adding links for existing
+catalog products. This option does not remove marketplace links created by an
+earlier run.
 
 ## Logging and Exit Codes
 

@@ -33,6 +33,9 @@ public sealed class CatalogImportOptions
     /// <summary>Gets or sets whether product names are normalized for matching.</summary>
     public bool NormalizeProductNames { get; set; } = true;
 
+    /// <summary>Gets or sets whether existing catalog products are registered as marketplace seller links.</summary>
+    public bool ConsolidateMarketplaceProducts { get; set; } = true;
+
     /// <summary>Gets or sets the marketplace seller name.</summary>
     public string MarketplaceName { get; set; } = "Marketplace";
 

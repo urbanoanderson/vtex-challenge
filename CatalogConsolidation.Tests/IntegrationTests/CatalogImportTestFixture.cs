@@ -40,6 +40,7 @@ public sealed class CatalogImportTestFixture : IDisposable
             OutputDatabasePath = OutputDatabasePath,
             BatchSize = 1000,
             NormalizeProductNames = true,
+            ConsolidateMarketplaceProducts = true,
             MarketplaceName = "Marketplace",
             LogLevel = "Information"
         };

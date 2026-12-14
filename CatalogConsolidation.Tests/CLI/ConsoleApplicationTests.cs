@@ -36,6 +36,7 @@ public sealed class ConsoleApplicationTests
         Assert.AreEqual(AppOutputDatabase, options.OutputDatabasePath);
         Assert.AreEqual(25, options.BatchSize);
         Assert.IsTrue(options.NormalizeProductNames);
+        Assert.IsTrue(options.ConsolidateMarketplaceProducts);
         Assert.AreEqual("App Marketplace", options.MarketplaceName);
     }
 
@@ -52,6 +53,7 @@ public sealed class ConsoleApplicationTests
             OutputDb = CliOutputDatabase,
             BatchSize = 1,
             NormalizeProductNames = false,
+            ConsolidateMarketplaceProducts = false,
             MarketplaceName = "Cli Marketplace"
         };
 
@@ -60,6 +62,7 @@ public sealed class ConsoleApplicationTests
         Assert.AreEqual(CliOutputDatabase, options.OutputDatabasePath);
         Assert.AreEqual(1, options.BatchSize);
         Assert.IsFalse(options.NormalizeProductNames);
+        Assert.IsFalse(options.ConsolidateMarketplaceProducts);
         Assert.AreEqual("Cli Marketplace", options.MarketplaceName);
     }
 
@@ -105,6 +108,7 @@ public sealed class ConsoleApplicationTests
             ["CatalogImport:OutputDatabasePath"] = AppOutputDatabase,
             ["CatalogImport:BatchSize"] = "25",
             ["CatalogImport:NormalizeProductNames"] = "true",
+            ["CatalogImport:ConsolidateMarketplaceProducts"] = "true",
             ["CatalogImport:MarketplaceName"] = "App Marketplace",
             ["Logging:LogLevel"] = "Information",
             ["Logging:EnableFileLogging"] = "false",

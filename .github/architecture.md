@@ -39,6 +39,7 @@ Command-line options override matching appsettings values:
 - `--output-db`
 - `--batch-size`
 - `--normalize-product-names true|false`
+- `--consolidate-marketplace-products true|false`
 - `--marketplace-name`
 - `--log-level`
 - `--enable-file-logging true|false`
@@ -77,6 +78,7 @@ recommended.
    `MarketplaceName` in `SellerProduct`. Marketplace links use stable GUID
    values and must not change on rerun. Product rows are read through
    `IAsyncEnumerable<Product>` so catalog memory remains bounded.
+   Registration is skipped when `ConsolidateMarketplaceProducts` is false.
 6. `JsonProductReader` streams the JSON array incrementally.
 7. `BatchSize` is the number of complete `ProductEntry` objects in one batch.
    For example, `1` processes one seller product per batch and `1000` processes
