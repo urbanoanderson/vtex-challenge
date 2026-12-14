@@ -45,6 +45,17 @@
                 "-p:PublishRepositoryUrl=false"
             ],
             "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "clean: CatalogConsolidation",
+            "type": "process",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-Command",
+                "Get-ChildItem -Path '${workspaceFolder}' -Directory -Recurse -Force -Include bin,obj,logs | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }; Get-ChildItem -Path '${workspaceFolder}' -File -Recurse -Force -Include '*.trx','*.binlog','*.log' | Where-Object { $_.FullName -notlike '*\\.git\\*' } | Remove-Item -Force"
+            ],
+            "problemMatcher": []
         }
     ]
 }

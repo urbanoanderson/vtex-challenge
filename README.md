@@ -16,3 +16,17 @@ dotnet build CatalogConsolidation.sln
 dotnet test CatalogConsolidation.Tests/CatalogConsolidation.Tests.csproj
 dotnet run --project CatalogConsolidation/CatalogConsolidation.csproj
 ```
+
+## Phase 1 CLI Overrides
+
+```powershell
+dotnet run --project CatalogConsolidation/CatalogConsolidation.csproj -- `
+  --input-json docs/ProductEntry.sample.json `
+  --input-db docs/catalog.sample.db `
+  --output-db temp/catalog.output.db `
+  --batch-size 1000 `
+  --normalize-product-names true `
+  --marketplace-name Marketplace
+```
+
+Positional paths are also accepted in this order: input JSON, then input database.
