@@ -17,6 +17,9 @@ preserve existing data, and avoid migrating a database that is already current.
 - Add unique constraints and indexes for seller/product relationships.
 - Support separate input/output paths and the same file used in place.
 - Add a copy workflow for separate input and output databases.
+- Stream canonical products with `IAsyncEnumerable<Product>` rather than
+  loading all products into memory.
+- Register marketplace products asynchronously as each product is streamed.
 
 ## Files Needed
 
@@ -49,5 +52,7 @@ Important cases include:
 - Input/output separate paths preserve the input database.
 - Input/output identical paths update the existing file.
 - Foreign-key violation is rejected.
+- Product reads are streamed without a list containing the complete catalog.
+- Empty, single, and multiple product streams are registered safely.
 - Duplicate `(SellerName, SellerProductId)` insertion is ignored or rejected
   according to the repository contract.

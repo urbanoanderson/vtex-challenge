@@ -15,6 +15,7 @@ of existing marketplace products. Matching behavior is controlled by
 - Register every existing product for `MarketplaceName`.
 - Generate stable GUID values for marketplace seller links.
 - Make marketplace registration rerunnable and duplicate-safe.
+- Stream existing products asynchronously during marketplace registration.
 - Return clear match/create decisions to `ImportService`.
 
 ## Files Needed

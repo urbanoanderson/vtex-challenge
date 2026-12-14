@@ -15,7 +15,7 @@ public static class Program
     /// </summary>
     /// <param name="args">Command-line arguments.</param>
     /// <returns>The process exit code.</returns>
-    public static int Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         IConfiguration configuration = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
@@ -29,9 +29,13 @@ public static class Program
             builder.AddSimpleConsole();
         });
         services.AddSingleton<ConsoleApplication>();
+        services.AddSingleton<CatalogConsolidation.Data.CatalogDbContext>(_ =>
+            new CatalogConsolidation.Data.CatalogDbContext("temp/catalog.output.db"));
+        services.AddSingleton<CatalogConsolidation.Data.CatalogDbMigration>();
+        services.AddSingleton<CatalogConsolidation.Data.ICatalogRepository, CatalogConsolidation.Data.CatalogRepository>();
 
         using ServiceProvider serviceProvider = services.BuildServiceProvider();
         ConsoleApplication application = serviceProvider.GetRequiredService<ConsoleApplication>();
-        return application.Run(args);
+        return await application.RunAsync(args);
     }
 }

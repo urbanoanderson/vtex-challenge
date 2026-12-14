@@ -1,5 +1,7 @@
 using CatalogConsolidation.Configuration;
+using CatalogConsolidation.Data;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Events;
@@ -58,6 +60,16 @@ public sealed class ConsoleApplication
     /// <returns>The process exit code.</returns>
     public int Run(string[] args)
     {
+        return RunAsync(args).GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// Runs the application asynchronously.
+    /// </summary>
+    /// <param name="args">Command-line arguments.</param>
+    /// <returns>The process exit code.</returns>
+    public async Task<int> RunAsync(string[] args)
+    {
         ArgumentNullException.ThrowIfNull(args);
 
         CatalogImportOptions options;
@@ -87,6 +99,28 @@ public sealed class ConsoleApplication
             return ExitCodes.InvalidInput;
         }
 
+        try
+        {
+            CatalogDbContext context = new(options.OutputDatabasePath);
+            CatalogDbMigration migration = new(context);
+            migration.PrepareOutputDatabase(
+                options.InputDatabasePath,
+                options.OutputDatabasePath);
+            migration.Migrate();
+
+            CatalogRepository repository = new(context);
+            await repository.RegisterMarketplaceProductsAsync(options.MarketplaceName);
+        }
+        catch (Exception exception) when (
+            exception is IOException
+            || exception is UnauthorizedAccessException
+            || exception is SqliteException)
+        {
+            _logger.LogError(exception, "Database or I/O preparation failed.");
+            Console.Error.WriteLine($"Database or I/O error: {exception.Message}");
+            return ExitCodes.DatabaseOrIoError;
+        }
+
         _logger.LogInformation(
             "Configuration valid. InputJson={InputJson}, InputDb={InputDb}, OutputDb={OutputDb}, BatchSize={BatchSize}, NormalizeNames={NormalizeNames}, Marketplace={Marketplace}",
             options.ProductEntryJsonPath,
@@ -98,16 +132,6 @@ public sealed class ConsoleApplication
 
         Console.WriteLine("Catalog consolidation initialized successfully.");
         return ExitCodes.Success;
-    }
-
-    /// <summary>
-    /// Runs the application asynchronously.
-    /// </summary>
-    /// <param name="args">Command-line arguments.</param>
-    /// <returns>The process exit code.</returns>
-    public Task<int> RunAsync(string[] args)
-    {
-        return Task.FromResult(Run(args));
     }
 
     /// <summary>

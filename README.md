@@ -30,3 +30,9 @@ dotnet run --project CatalogConsolidation/CatalogConsolidation.csproj -- `
 ```
 
 Positional paths are also accepted in this order: input JSON, then input database.
+
+## Database Processing
+
+Existing catalog products are streamed asynchronously from SQLite during
+marketplace registration. The application does not materialize the complete
+Product table in memory.

@@ -37,6 +37,8 @@ counts, logging, and end-to-end console behavior.
 - Rerunning the import is idempotent.
 - A batch rollback leaves that batch unchanged.
 - Memory use is bounded by batch size.
+- Canonical database product reads use async streaming and do not load the
+  complete catalog into memory.
 - Fatal errors return the documented non-zero exit codes.
 - Console output and logs contain reconciled summary counts.
 

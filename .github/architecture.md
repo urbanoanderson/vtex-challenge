@@ -72,7 +72,8 @@ recommended.
 4. `CatalogDbContext` and `CatalogDbMigration` prepare the output database.
 5. `CatalogRepository` registers every existing `Product` under
    `MarketplaceName` in `SellerProduct`. Marketplace links use stable GUID
-   values and must not change on rerun.
+   values and must not change on rerun. Product rows are read through
+   `IAsyncEnumerable<Product>` so catalog memory remains bounded.
 6. `JsonProductReader` streams the JSON array incrementally.
 7. `BatchSize` is the number of complete `ProductEntry` objects in one batch.
    For example, `1` processes one seller product per batch and `1000` processes
@@ -89,6 +90,10 @@ recommended.
 Use insert-or-ignore and unique constraints for rerun safety. Batch transactions
 keep memory bounded but partial batches may remain committed after a later
 failure.
+
+Canonical database products are also streamed with `IAsyncEnumerable<Product>`;
+marketplace registration consumes one row at a time rather than building a
+complete product list.
 
 ## Logging
 
