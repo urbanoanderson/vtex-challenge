@@ -2,7 +2,7 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "build: CatalogConsolidation",
+            "label": "build",
             "type": "process",
             "command": "dotnet",
             "args": [
@@ -18,7 +18,7 @@
             "problemMatcher": "$msCompile"
         },
         {
-            "label": "test: CatalogConsolidation.Tests",
+            "label": "test",
             "type": "process",
             "command": "dotnet",
             "args": [
@@ -34,7 +34,7 @@
             "problemMatcher": "$msCompile"
         },
         {
-            "label": "run: CatalogConsolidation",
+            "label": "run",
             "type": "process",
             "command": "dotnet",
             "args": [
@@ -47,7 +47,7 @@
             "problemMatcher": "$msCompile"
         },
         {
-            "label": "clean: CatalogConsolidation",
+            "label": "clean",
             "type": "process",
             "command": "powershell",
             "args": [
@@ -56,6 +56,61 @@
                 "Get-ChildItem -Path '${workspaceFolder}' -Directory -Recurse -Force -Include bin,obj,logs | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }; Get-ChildItem -Path '${workspaceFolder}' -File -Recurse -Force -Include '*.trx','*.binlog','*.log' | Where-Object { $_.FullName -notlike '*\\.git\\*' } | Remove-Item -Force"
             ],
             "problemMatcher": []
+        },
+        {
+            "label": "seed",
+            "type": "process",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/scripts/seed.ps1",
+                "-ProductsCount",
+                "${input:seedProductsCount}",
+                "-JsonEntriesCount",
+                "${input:seedJsonEntriesCount}",
+                "-ExternalSellerCount",
+                "${input:seedExternalSellerCount}",
+                "-AlreadyExistingProductsRatio",
+                "${input:seedExistingRatio}",
+                "-MalformedJsonEntryRatio",
+                "${input:seedMalformedRatio}"
+            ],
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "seedProductsCount",
+            "type": "promptString",
+            "description": "Number of distinct products",
+            "default": "100"
+        },
+        {
+            "id": "seedJsonEntriesCount",
+            "type": "promptString",
+            "description": "Number of JSON entries",
+            "default": "150"
+        },
+        {
+            "id": "seedExternalSellerCount",
+            "type": "promptString",
+            "description": "Number of distinct sellers (0 uses JsonEntriesCount)",
+            "default": "0"
+        },
+        {
+            "id": "seedExistingRatio",
+            "type": "promptString",
+            "description": "Ratio of valid entries that already exist in the database",
+            "default": "0.8"
+        },
+        {
+            "id": "seedMalformedRatio",
+            "type": "promptString",
+            "description": "Ratio of malformed JSON entries",
+            "default": "0.05"
         }
     ]
 }
