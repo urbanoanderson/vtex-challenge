@@ -36,3 +36,10 @@ Positional paths are also accepted in this order: input JSON, then input databas
 Existing catalog products are streamed asynchronously from SQLite during
 marketplace registration. The application does not materialize the complete
 Product table in memory.
+
+## Product Matching
+
+Canonical matching uses normalized Name plus Brand when both values are
+available. Normalization handles Unicode accents, case, whitespace, and
+insignificant punctuation. Category is not part of the duplicate identity,
+and matching is never fuzzy.

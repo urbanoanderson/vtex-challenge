@@ -34,6 +34,13 @@ public static class Program
         services.AddSingleton<CatalogConsolidation.Data.CatalogDbMigration>();
         services.AddSingleton<CatalogConsolidation.Data.ICatalogRepository, CatalogConsolidation.Data.CatalogRepository>();
         services.AddSingleton<CatalogConsolidation.ImportService.Input.IJsonProductReader, CatalogConsolidation.ImportService.Input.JsonProductReader>();
+        services.AddSingleton<CatalogConsolidation.ImportService.Matching.ProductNameNormalizer>();
+        services.AddSingleton<CatalogConsolidation.ImportService.Matching.ICatalogMatcher>(serviceProvider =>
+            new CatalogConsolidation.ImportService.Matching.CatalogMatcher(
+                serviceProvider.GetRequiredService<CatalogConsolidation.ImportService.Matching.ProductNameNormalizer>(),
+                normalizeProductNames: serviceProvider
+                    .GetRequiredService<IConfiguration>()
+                    .GetValue<bool>("CatalogImport:NormalizeProductNames", true)));
 
         using ServiceProvider serviceProvider = services.BuildServiceProvider();
         ConsoleApplication application = serviceProvider.GetRequiredService<ConsoleApplication>();

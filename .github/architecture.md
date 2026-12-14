@@ -84,6 +84,8 @@ recommended.
    `NormalizeProductNames` is true, names are trimmed, case-normalized,
    Unicode-normalized, and insignificant punctuation is removed. Matching uses
    normalized name plus brand when brand is available.
+   The matcher uses exact normalized keys only and does not perform fuzzy
+   matching. Category is excluded from duplicate identity.
 9. `CatalogRepository` processes each batch in a SQLite transaction, then
    inserts or ignores `SellerProduct` links using parameterized SQL.
 10. `ImportService` updates `ImportSummary`, reports batch progress, and

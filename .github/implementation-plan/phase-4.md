@@ -55,3 +55,10 @@ Important cases include:
 - Same external Id used by two different sellers or products.
 - Marketplace registration with zero, one, and multiple existing products.
 - Stable marketplace GUID across repeated registration.
+
+Implemented behavior:
+- `ProductNameNormalizer` removes Unicode combining marks, case-folds text,
+  collapses whitespace, and removes punctuation and quote differences.
+- `CatalogMatcher` matches normalized Name and Brand without fuzzy matching.
+  A missing Brand on either side does not prevent a Name match.
+- Matching returns a matched `Product` or an explicit create decision.
