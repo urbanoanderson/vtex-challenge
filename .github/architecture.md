@@ -78,6 +78,8 @@ recommended.
 7. `BatchSize` is the number of complete `ProductEntry` objects in one batch.
    For example, `1` processes one seller product per batch and `1000` processes
    one thousand. The default is 1000.
+   `JsonProductReader` streams JSON array elements incrementally and yields
+   complete batches only, without materializing the complete input file.
 8. `CatalogMatcher` finds or creates a canonical product. When
    `NormalizeProductNames` is true, names are trimmed, case-normalized,
    Unicode-normalized, and insignificant punctuation is removed. Matching uses

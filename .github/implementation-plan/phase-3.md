@@ -47,3 +47,10 @@ Important cases include:
 - Empty JSON array.
 - Valid maximum-size batch without extra over-allocation.
 - Required fields and exact record index in validation errors.
+
+Implemented behavior:
+- `JsonProductReader` uses `JsonSerializer.DeserializeAsyncEnumerable<JsonElement>`
+  and yields complete `IReadOnlyList<ProductEntry>` batches.
+- `ProductEntry.Validate` trims valid text, normalizes GUID text, accepts null
+  optional fields, and rejects missing or malformed required fields.
+- Validation failures identify one-based record numbers and exact field names.

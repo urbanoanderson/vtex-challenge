@@ -33,6 +33,7 @@ public static class Program
             new CatalogConsolidation.Data.CatalogDbContext("temp/catalog.output.db"));
         services.AddSingleton<CatalogConsolidation.Data.CatalogDbMigration>();
         services.AddSingleton<CatalogConsolidation.Data.ICatalogRepository, CatalogConsolidation.Data.CatalogRepository>();
+        services.AddSingleton<CatalogConsolidation.ImportService.Input.IJsonProductReader, CatalogConsolidation.ImportService.Input.JsonProductReader>();
 
         using ServiceProvider serviceProvider = services.BuildServiceProvider();
         ConsoleApplication application = serviceProvider.GetRequiredService<ConsoleApplication>();
