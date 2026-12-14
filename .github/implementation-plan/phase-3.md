@@ -54,3 +54,5 @@ Implemented behavior:
 - `ProductEntry.Validate` trims valid text, normalizes GUID text, accepts null
   optional fields, and rejects missing or malformed required fields.
 - Validation failures identify one-based record numbers and exact field names.
+- Invalid or malformed product-entry records are skipped and accumulated as
+  validation failures while later valid records continue to the next batch.

@@ -59,3 +59,12 @@ Important cases include:
 - Rerun with no duplicate products or seller links.
 - Summary counts reconcile with database rows.
 - End-to-end sample import and output database copy validation.
+
+Implemented behavior:
+- `IImportService`/`ImportService` coordinate the JSON reader, matcher,
+  repository batch writes, summary aggregation, and batch-boundary logging.
+- `CatalogRepository.ProcessBatchAsync` processes a complete batch in one
+  SQLite transaction and rolls it back on database or validation failure.
+- Malformed product entries are skipped at the JSON-reader boundary and
+  reported through warning logs and `ImportSummary.FailedRecords`; processing
+  continues. Malformed JSON syntax remains fatal.

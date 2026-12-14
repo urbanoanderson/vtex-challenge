@@ -13,6 +13,11 @@ public sealed class JsonProductReader : IJsonProductReader
         PropertyNameCaseInsensitive = true
     };
 
+    private readonly List<ProductEntryValidationException> _validationErrors = [];
+
+    /// <inheritdoc />
+    public IReadOnlyList<ProductEntryValidationException> ValidationErrors => _validationErrors;
+
     /// <inheritdoc />
     public async IAsyncEnumerable<IReadOnlyList<ProductEntry>> ReadBatchesAsync(
         Stream input,
@@ -27,6 +32,7 @@ public sealed class JsonProductReader : IJsonProductReader
 
         List<ProductEntry> batch = new(batchSize);
         int recordNumber = 0;
+        _validationErrors.Clear();
 
         await using IAsyncEnumerator<JsonElement> enumerator = JsonSerializer
             .DeserializeAsyncEnumerable<JsonElement>(input, SerializerOptions, cancellationToken)
@@ -54,8 +60,15 @@ public sealed class JsonProductReader : IJsonProductReader
             cancellationToken.ThrowIfCancellationRequested();
             recordNumber++;
 
-            ProductEntry entry = ConvertElement(element, recordNumber);
-            batch.Add(entry);
+            try
+            {
+                ProductEntry entry = ConvertElement(element, recordNumber);
+                batch.Add(entry);
+            }
+            catch (ProductEntryValidationException exception)
+            {
+                _validationErrors.Add(exception);
+            }
 
             if (batch.Count == batchSize)
             {

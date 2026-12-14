@@ -73,19 +73,19 @@ public sealed class JsonProductReaderTests
     [DataRow("\"Id\":\"a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d\",\"Name\":\"Test\"", "SellerName")]
     [DataRow("\"Id\":\"a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d\",\"SellerName\":\"Seller\"", "Name")]
     [Description("A missing required field should identify record one and the field.")]
-    public async Task ReadBatchesAsync_MissingRequiredField_ThrowsValidationException(
+    public async Task ReadBatchesAsync_MissingRequiredField_SkipsAndReportsValidationError(
         string recordJson,
         string expectedField)
     {
         JsonProductReader reader = new();
         await using MemoryStream stream = CreateJsonStream($"[{{{recordJson}}}]");
 
-        ProductEntryValidationException exception =
-            await Assert.ThrowsExactlyAsync<ProductEntryValidationException>(
-                async () => _ = await ReadAll(reader, stream, batchSize: 1));
+        List<IReadOnlyList<ProductEntry>> batches = await ReadAll(reader, stream, batchSize: 1);
 
-        Assert.AreEqual(1, exception.RecordNumber);
-        Assert.AreEqual(expectedField, exception.FieldName);
+        Assert.IsEmpty(batches);
+        Assert.HasCount(1, reader.ValidationErrors);
+        Assert.AreEqual(1, reader.ValidationErrors[0].RecordNumber);
+        Assert.AreEqual(expectedField, reader.ValidationErrors[0].FieldName);
     }
 
     /// <summary>
@@ -93,17 +93,16 @@ public sealed class JsonProductReaderTests
     /// </summary>
     [TestMethod]
     [Description("Whitespace-only required values should fail at the field name.")]
-    public async Task ReadBatchesAsync_WhitespaceName_ThrowsValidationException()
+    public async Task ReadBatchesAsync_WhitespaceName_SkipsAndReportsValidationError()
     {
         JsonProductReader reader = new();
         await using MemoryStream stream = CreateJsonStream(
             $$"""[{"Id":"{{ValidId}}","SellerName":"{{ValidSellerName}}","Name":"   "}]""");
 
-        ProductEntryValidationException exception =
-            await Assert.ThrowsExactlyAsync<ProductEntryValidationException>(
-                async () => _ = await ReadAll(reader, stream, batchSize: 1));
+        List<IReadOnlyList<ProductEntry>> batches = await ReadAll(reader, stream, batchSize: 1);
 
-        Assert.AreEqual("Name", exception.FieldName);
+        Assert.IsEmpty(batches);
+        Assert.AreEqual("Name", reader.ValidationErrors[0].FieldName);
     }
 
     /// <summary>
@@ -111,18 +110,17 @@ public sealed class JsonProductReaderTests
     /// </summary>
     [TestMethod]
     [Description("Malformed GUID text should report the Id field.")]
-    public async Task ReadBatchesAsync_MalformedGuid_ThrowsValidationException()
+    public async Task ReadBatchesAsync_MalformedGuid_SkipsAndReportsValidationError()
     {
         JsonProductReader reader = new();
         await using MemoryStream stream = CreateJsonStream(
             """[{"Id":"not-a-guid","SellerName":"Seller","Name":"Product"}]""");
 
-        ProductEntryValidationException exception =
-            await Assert.ThrowsExactlyAsync<ProductEntryValidationException>(
-                async () => _ = await ReadAll(reader, stream, batchSize: 1));
+        List<IReadOnlyList<ProductEntry>> batches = await ReadAll(reader, stream, batchSize: 1);
 
-        Assert.AreEqual(1, exception.RecordNumber);
-        Assert.AreEqual("Id", exception.FieldName);
+        Assert.IsEmpty(batches);
+        Assert.AreEqual(1, reader.ValidationErrors[0].RecordNumber);
+        Assert.AreEqual("Id", reader.ValidationErrors[0].FieldName);
     }
 
     /// <summary>
@@ -140,6 +138,25 @@ public sealed class JsonProductReaderTests
 
         Assert.IsNull(batches[0][0].Brand);
         Assert.IsNull(batches[0][0].Category);
+    }
+
+    /// <summary>
+    /// Verifies an invalid entry does not prevent a later entry from being read.
+    /// </summary>
+    [TestMethod]
+    [Description("A malformed record should be skipped while later valid records continue.")]
+    public async Task ReadBatchesAsync_InvalidThenValidRecord_SkipsAndContinues()
+    {
+        JsonProductReader reader = new();
+        await using MemoryStream stream = CreateJsonStream(
+            $$"""[{"Id":"not-a-guid","SellerName":"Seller","Name":"Invalid"},{"Id":"{{ValidId}}","SellerName":"{{ValidSellerName}}","Name":"{{ValidName}}"}]""");
+
+        List<IReadOnlyList<ProductEntry>> batches = await ReadAll(reader, stream, batchSize: 2);
+
+        Assert.HasCount(1, batches);
+        Assert.HasCount(1, batches[0]);
+        Assert.AreEqual(ValidName, batches[0][0].Name);
+        Assert.HasCount(1, reader.ValidationErrors);
     }
 
     /// <summary>

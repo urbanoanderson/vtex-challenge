@@ -43,3 +43,14 @@ Canonical matching uses normalized Name plus Brand when both values are
 available. Normalization handles Unicode accents, case, whitespace, and
 insignificant punctuation. Category is not part of the duplicate identity,
 and matching is never fuzzy.
+
+## Import Summary
+
+Each run reports processed records, created products, matched products,
+created seller links, skipped duplicates, failed records, and completed batches.
+Malformed product entries are logged and skipped while valid later entries
+continue processing.
+
+The application uses dependency injection for console, logging, import
+orchestration, repository, and matcher dependencies. User-facing status and
+errors are emitted through `Microsoft.Extensions.Logging`.

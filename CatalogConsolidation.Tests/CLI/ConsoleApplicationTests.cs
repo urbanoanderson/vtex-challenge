@@ -3,6 +3,9 @@ using CatalogConsolidation.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using CatalogConsolidation.ImportService;
+using CatalogConsolidation.Models;
+using Moq;
 
 namespace CatalogConsolidation.Tests.CLI;
 
@@ -74,6 +77,25 @@ public sealed class ConsoleApplicationTests
         Assert.AreEqual(ExitCodes.InvalidArguments, exitCode);
     }
 
+    /// <summary>
+    /// Verifies the import service dependency cannot be null.
+    /// </summary>
+    [TestMethod]
+    [Description("A null import service dependency should fail at construction.")]
+    public void Constructor_NullImportService_ThrowsArgumentNullException()
+    {
+        IConfiguration configuration = new ConfigurationBuilder().Build();
+        ILogger<ConsoleApplication> logger = NullLogger<ConsoleApplication>.Instance;
+        ILoggerFactory loggerFactory = NullLoggerFactory.Instance;
+
+        Assert.ThrowsExactly<ArgumentNullException>(() =>
+            new ConsoleApplication(
+                configuration,
+                logger,
+                loggerFactory,
+                importService: null!));
+    }
+
     private static ConsoleApplication CreateApplication()
     {
         Dictionary<string, string?> values = new()
@@ -96,6 +118,13 @@ public sealed class ConsoleApplicationTests
             .Build();
 
         ILogger<ConsoleApplication> logger = NullLogger<ConsoleApplication>.Instance;
-        return new ConsoleApplication(configuration, logger);
+        ILoggerFactory loggerFactory = NullLoggerFactory.Instance;
+        Mock<IImportService> importService = new();
+        importService
+            .Setup(instance => instance.ImportAsync(
+                It.IsAny<CatalogImportOptions>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ImportSummary());
+        return new ConsoleApplication(configuration, logger, loggerFactory, importService.Object);
     }
 }

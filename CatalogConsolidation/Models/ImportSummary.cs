@@ -22,4 +22,7 @@ public sealed class ImportSummary
 
     /// <summary>Gets or sets the number of successfully processed records.</summary>
     public int ProcessedRecords { get; set; }
+
+    /// <summary>Gets or sets the number of completed import batches.</summary>
+    public int ProcessedBatches { get; set; }
 }

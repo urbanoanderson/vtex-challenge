@@ -28,4 +28,14 @@ public interface ICatalogRepository
     Task<int> RegisterMarketplaceProductsAsync(
         string marketplaceName,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Processes a complete import batch in one SQLite transaction.
+    /// </summary>
+    /// <param name="entries">Matched batch entries.</param>
+    /// <param name="cancellationToken">Cancellation signal.</param>
+    /// <returns>Counts produced by the committed batch.</returns>
+    Task<ImportSummary> ProcessBatchAsync(
+        IReadOnlyList<CatalogBatchEntry> entries,
+        CancellationToken cancellationToken = default);
 }

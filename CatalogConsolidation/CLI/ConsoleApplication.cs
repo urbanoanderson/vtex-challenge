@@ -1,5 +1,6 @@
 using CatalogConsolidation.Configuration;
-using CatalogConsolidation.Data;
+using CatalogConsolidation.ImportService;
+using CatalogConsolidation.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
@@ -16,6 +17,7 @@ public sealed class ConsoleApplication
     private readonly IConfiguration _configuration;
     private readonly ILogger<ConsoleApplication> _logger;
     private readonly ILoggerFactory _loggerFactory;
+    private readonly IImportService _importService;
 
     /// <summary>
     /// Creates a console application.
@@ -26,31 +28,13 @@ public sealed class ConsoleApplication
     public ConsoleApplication(
         IConfiguration configuration,
         ILogger<ConsoleApplication> logger,
-        ILoggerFactory loggerFactory)
+        ILoggerFactory loggerFactory,
+        IImportService importService)
     {
-        _configuration = configuration;
-        _logger = logger;
-        _loggerFactory = loggerFactory;
-    }
-
-    /// <summary>
-    /// Creates a console application for tests that do not provide a logger factory.
-    /// </summary>
-    /// <param name="configuration">Application configuration.</param>
-    /// <param name="logger">Application logger.</param>
-    public ConsoleApplication(IConfiguration configuration, ILogger<ConsoleApplication> logger)
-        : this(configuration, logger, LoggerFactory.Create(builder => builder.AddSimpleConsole()))
-    {
-    }
-
-    /// <summary>
-    /// Creates a console application from a configuration and logger factory.
-    /// </summary>
-    /// <param name="configuration">Application configuration.</param>
-    /// <param name="loggerFactory">Logger factory.</param>
-    public ConsoleApplication(IConfiguration configuration, ILoggerFactory loggerFactory)
-        : this(configuration, loggerFactory.CreateLogger<ConsoleApplication>(), loggerFactory)
-    {
+        _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory));
+        _importService = importService ?? throw new ArgumentNullException(nameof(importService));
     }
 
     /// <summary>
@@ -81,7 +65,6 @@ public sealed class ConsoleApplication
         catch (ArgumentException exception)
         {
             _logger.LogError("{Message}", exception.Message);
-            Console.Error.WriteLine($"Invalid arguments: {exception.Message}");
             return ExitCodes.InvalidArguments;
         }
 
@@ -93,7 +76,6 @@ public sealed class ConsoleApplication
             foreach (string error in errors)
             {
                 _logger.LogError("{Error}", error);
-                Console.Error.WriteLine(error);
             }
 
             return ExitCodes.InvalidInput;
@@ -101,15 +83,25 @@ public sealed class ConsoleApplication
 
         try
         {
-            CatalogDbContext context = new(options.OutputDatabasePath);
-            CatalogDbMigration migration = new(context);
-            migration.PrepareOutputDatabase(
-                options.InputDatabasePath,
-                options.OutputDatabasePath);
-            migration.Migrate();
+            ImportSummary summary = await _importService.ImportAsync(
+                options,
+                CancellationToken.None);
 
-            CatalogRepository repository = new(context);
-            await repository.RegisterMarketplaceProductsAsync(options.MarketplaceName);
+            _logger.LogInformation(
+                "Import summary: processed={Processed}, created={Created}, matched={Matched}, linked={Linked}, skipped={Skipped}, failed={Failed}",
+                summary.ProcessedRecords,
+                summary.CreatedProducts,
+                summary.MatchedProducts,
+                summary.LinkedSellers,
+                summary.SkippedDuplicates,
+                summary.FailedRecords);
+        }
+        catch (Exception exception) when (
+            exception is InvalidDataException
+            || exception is ArgumentException)
+        {
+            _logger.LogError(exception, "Invalid JSON input.");
+            return ExitCodes.InvalidInput;
         }
         catch (Exception exception) when (
             exception is IOException
@@ -117,7 +109,6 @@ public sealed class ConsoleApplication
             || exception is SqliteException)
         {
             _logger.LogError(exception, "Database or I/O preparation failed.");
-            Console.Error.WriteLine($"Database or I/O error: {exception.Message}");
             return ExitCodes.DatabaseOrIoError;
         }
 
@@ -130,7 +121,6 @@ public sealed class ConsoleApplication
             options.NormalizeProductNames,
             options.MarketplaceName);
 
-        Console.WriteLine("Catalog consolidation initialized successfully.");
         return ExitCodes.Success;
     }
 

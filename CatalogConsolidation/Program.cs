@@ -29,10 +29,8 @@ public static class Program
             builder.AddSimpleConsole();
         });
         services.AddSingleton<ConsoleApplication>();
-        services.AddSingleton<CatalogConsolidation.Data.CatalogDbContext>(_ =>
-            new CatalogConsolidation.Data.CatalogDbContext("temp/catalog.output.db"));
-        services.AddSingleton<CatalogConsolidation.Data.CatalogDbMigration>();
-        services.AddSingleton<CatalogConsolidation.Data.ICatalogRepository, CatalogConsolidation.Data.CatalogRepository>();
+        services.AddSingleton<CatalogConsolidation.Data.ICatalogRepositoryFactory,
+            CatalogConsolidation.Data.CatalogRepositoryFactory>();
         services.AddSingleton<CatalogConsolidation.ImportService.Input.IJsonProductReader, CatalogConsolidation.ImportService.Input.JsonProductReader>();
         services.AddSingleton<CatalogConsolidation.ImportService.Matching.ProductNameNormalizer>();
         services.AddSingleton<CatalogConsolidation.ImportService.Matching.ICatalogMatcher>(serviceProvider =>
@@ -41,6 +39,7 @@ public static class Program
                 normalizeProductNames: serviceProvider
                     .GetRequiredService<IConfiguration>()
                     .GetValue<bool>("CatalogImport:NormalizeProductNames", true)));
+        services.AddSingleton<CatalogConsolidation.ImportService.IImportService, CatalogConsolidation.ImportService.ImportService>();
 
         using ServiceProvider serviceProvider = services.BuildServiceProvider();
         ConsoleApplication application = serviceProvider.GetRequiredService<ConsoleApplication>();

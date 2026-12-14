@@ -65,6 +65,9 @@ recommended.
 ## Import Flow
 
 1. `Program` creates dependency injection and starts `ConsoleApplication`.
+   `ConsoleApplication` receives `IImportService`, configuration, and logging
+   dependencies through constructor injection. It does not construct the import
+   workflow or write directly to the console.
 2. `ConsoleApplication` loads appsettings and applies CLI overrides.
 3. Microsoft `ILogger` providers are configured. Console logging is always
    enabled. File logging is optional and should use rolling 20 MB files,
@@ -88,6 +91,7 @@ recommended.
    matching. Category is excluded from duplicate identity.
 9. `CatalogRepository` processes each batch in a SQLite transaction, then
    inserts or ignores `SellerProduct` links using parameterized SQL.
+   A batch failure rolls back all products and links created in that batch.
 10. `ImportService` updates `ImportSummary`, reports batch progress, and
     continues until the JSON is complete.
 
@@ -113,6 +117,8 @@ level is `Information`; use `Debug` only for temporary diagnostics.
 
 - Validate merged configuration before database or file processing.
 - Report malformed records with record number and field name.
+- Skip malformed or invalid product records, log them, count them in
+  `ImportSummary.FailedRecords`, and continue with later records.
 - Roll back only the active batch on a database failure.
 - Stop on fatal input or database errors and do not continue silently.
 - Print a short success summary or clear fatal error.

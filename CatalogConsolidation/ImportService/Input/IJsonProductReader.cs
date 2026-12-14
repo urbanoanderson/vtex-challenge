@@ -8,6 +8,11 @@ namespace CatalogConsolidation.ImportService.Input;
 public interface IJsonProductReader
 {
     /// <summary>
+    /// Gets validation failures encountered while reading the most recent stream.
+    /// </summary>
+    IReadOnlyList<ProductEntryValidationException> ValidationErrors { get; }
+
+    /// <summary>
     /// Reads complete product batches from a stream.
     /// </summary>
     /// <param name="input">JSON input stream.</param>
